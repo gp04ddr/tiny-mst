@@ -8,38 +8,39 @@ Fastest Python solver for make.fun's "Minimum Spanning Tree Blitz: Fastest Solve
 
 ## What it does
 
-Reads one undirected graph and writes the total weight of its minimum
-spanning tree, or `-1` if the graph is disconnected.
-
-Input: a first line `n m`, then `m` lines of `u v w` with 0-based
-vertices. Self-loops and multi-edges are allowed; weights may be huge
-(the answer can exceed 2^63 and is printed in full).
+Reads one undirected weighted graph and writes the total weight of its
+minimum spanning tree — or `-1` when the graph is disconnected.
+A single vertex counts as connected with total weight `0`.
+Self-loops and multi-edges are handled; weights and the answer may be
+arbitrarily large integers (the answer can exceed 2^63) and are printed
+in full.
 
 ## How it works
 
-Kruskal's algorithm, tuned for CPython:
+Kruskal's algorithm, tuned for raw speed in pure Python:
 
-- The whole input is parsed in bulk: `map(int, data.split())` converts
-  every number at C speed, and stride slices separate the `u`, `v` and
-  `w` columns without a Python-level loop.
-- Edge indices are sorted by weight with the weight list itself as the
-  key source, so the sort compares plain integers and never builds
-  per-edge tuples. The sort is stable, keeping the order deterministic.
-- Union-find with path halving and union by size is inlined into the
-  scan loop, which stops as soon as the tree has `n - 1` edges.
+- The whole input is parsed in one bulk pass, then split into the
+  `u` / `v` / `w` columns with stride slices — no per-line work.
+- Edges are visited in weight order through an index sort keyed on the
+  weight column, so the sort compares plain integers and builds no
+  tuples.
+- Union-find with path compression and union by size (encoded as
+  negative root values, so no second array) is inlined into the scan
+  loop, and the scan stops as soon as `n - 1` edges are taken.
 
-Standard library only, no network, deterministic output.
+Standard library only, no network, fully deterministic.
 
 ## Usage
 
-Bounty mode (reads the single file in `/input/`, writes `/output/`):
+```sh
+python3 main.py                # read the single file in /input/,
+                               # write /output/<id>.out
+python3 main.py in.txt out.txt # explicit paths, for local testing
+```
 
-```
-python3 main.py
-```
+Input format: first line `n m`, then `m` lines `u v w` with 0-based
+vertex numbers. Output: one line with the MST total weight, or `-1`.
 
-Local testing with explicit paths:
+## License
 
-```
-python3 main.py graph.in graph.out
-```
+MIT — see [LICENSE](LICENSE).
